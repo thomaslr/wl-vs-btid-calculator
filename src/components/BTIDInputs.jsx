@@ -77,7 +77,7 @@ export default function BTIDInputs({ btid, onChange, wlAnnualPremium = 0 }) {
         <div className="input-group min-h-[88px]">
           <label className="input-label" htmlFor="investmentReturn">
             Expected Investment Return
-            <span className="text-xs text-gray-500 ml-1">(%/year, net of fees)</span>
+            <span className="text-xs text-gray-500 ml-1">(%/year, net of fees & taxes)</span>
           </label>
           <input
             type="number"

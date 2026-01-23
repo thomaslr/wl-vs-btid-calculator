@@ -22,13 +22,11 @@ export default function BreakevenChart({ wholeLifeLedger, btidLedger, breakevens
     wlCashValue: true,
     wlDeathBenefit: true,
     wlTotal: true,
-    wlNetValue: false,
-    wlNetEstate: false,
+    wlPremiumsPaid: false,
     btidInvestment: true,
     btidEstate: true,
     termDeathBenefit: true,
-    btidNetValue: false,
-    btidNetEstate: false,
+    btidPremiumsPaid: false,
   });
 
   const toggleLine = (lineKey) => {
@@ -56,12 +54,10 @@ export default function BreakevenChart({ wholeLifeLedger, btidLedger, breakevens
       wlCashValue,
       wlDeathBenefit,
       wlTotal: wlDeathBenefit,
-      wlNetValue: wlCashValue - wlPremiumsPaid,
-      wlNetEstate: wlDeathBenefit - wlPremiumsPaid,
+      wlPremiumsPaid,
       btidInvestment,
       btidEstate,
-      btidNetValue: btidInvestment - btidPremiumsPaid,
-      btidNetEstate: (btidInvestment - btidPremiumsPaid) + termDeathBenefit,
+      btidPremiumsPaid,
       termDeathBenefit,
       termActive: btid.termActive,
     };
@@ -84,17 +80,15 @@ export default function BreakevenChart({ wholeLifeLedger, btidLedger, breakevens
     return null;
   };
 
-  // Find max and min values for Y axis (net values can be negative)
+  // Find max and min values for Y axis
   const allValues = chartData.flatMap(d => [
     d.wlCashValue || 0,
     d.wlDeathBenefit || 0,
     d.wlTotal || 0,
-    d.wlNetValue || 0,
-    d.wlNetEstate || 0,
+    d.wlPremiumsPaid || 0,
     d.btidInvestment || 0,
     d.btidEstate || 0,
-    d.btidNetValue || 0,
-    d.btidNetEstate || 0,
+    d.btidPremiumsPaid || 0,
     d.termDeathBenefit || 0
   ]);
   const maxValue = Math.max(...allValues);
@@ -268,12 +262,12 @@ export default function BreakevenChart({ wholeLifeLedger, btidLedger, breakevens
               />
             )}
             
-            {/* WL Net Value (Cash Value - Premiums Paid) - dotted */}
-            {visibleLines.wlNetValue && (
+            {/* WL Premiums Paid - dotted */}
+            {visibleLines.wlPremiumsPaid && (
               <Line
                 type="monotone"
-                dataKey="wlNetValue"
-                name="WL Net Value"
+                dataKey="wlPremiumsPaid"
+                name="WL Premiums Paid"
                 stroke="#86efac"
                 strokeWidth={2}
                 strokeDasharray="2 4"
@@ -282,43 +276,15 @@ export default function BreakevenChart({ wholeLifeLedger, btidLedger, breakevens
               />
             )}
             
-            {/* BTID Net Value (Investment - Premiums Paid) - dotted */}
-            {visibleLines.btidNetValue && (
+            {/* BTID Premiums Paid - dotted */}
+            {visibleLines.btidPremiumsPaid && (
               <Line
                 type="monotone"
-                dataKey="btidNetValue"
-                name="BTID Net Value"
+                dataKey="btidPremiumsPaid"
+                name="BTID Premiums Paid"
                 stroke="#93c5fd"
                 strokeWidth={2}
                 strokeDasharray="2 4"
-                dot={false}
-                activeDot={{ r: 6 }}
-              />
-            )}
-            
-            {/* WL Net Estate (Net Value + Death Benefit) - dash-dot */}
-            {visibleLines.wlNetEstate && (
-              <Line
-                type="monotone"
-                dataKey="wlNetEstate"
-                name="WL Net Estate"
-                stroke="#166534"
-                strokeWidth={2}
-                strokeDasharray="8 4 2 4"
-                dot={false}
-                activeDot={{ r: 6 }}
-              />
-            )}
-            
-            {/* BTID Net Estate (Net Value + Term Death Benefit) - dash-dot */}
-            {visibleLines.btidNetEstate && (
-              <Line
-                type="monotone"
-                dataKey="btidNetEstate"
-                name="BTID Net Estate"
-                stroke="#2563eb"
-                strokeWidth={2}
-                strokeDasharray="8 4 2 4"
                 dot={false}
                 activeDot={{ r: 6 }}
               />
@@ -400,57 +366,28 @@ export default function BreakevenChart({ wholeLifeLedger, btidLedger, breakevens
             <span><strong>Total Estate:</strong> Investment + Term DB</span>
           </label>
           
-          {/* Row 4: Net Value - dotted line */}
+          {/* Row 4: Premiums Paid - dotted line */}
           <label className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 rounded px-1 -mx-1">
             <input 
               type="checkbox" 
-              checked={visibleLines.wlNetValue} 
-              onChange={() => toggleLine('wlNetValue')}
+              checked={visibleLines.wlPremiumsPaid} 
+              onChange={() => toggleLine('wlPremiumsPaid')}
               className="rounded border-gray-300 text-wl focus:ring-wl"
             />
             <svg width="32" height="8"><line x1="0" y1="4" x2="32" y2="4" stroke="#86efac" strokeWidth="2" strokeDasharray="2 4" /></svg>
-            <span><strong>Net Value:</strong> Cash − Premiums Paid</span>
+            <span><strong>Premiums Paid:</strong> Cumulative premiums</span>
           </label>
           <label className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 rounded px-1 -mx-1">
             <input 
               type="checkbox" 
-              checked={visibleLines.btidNetValue} 
-              onChange={() => toggleLine('btidNetValue')}
+              checked={visibleLines.btidPremiumsPaid} 
+              onChange={() => toggleLine('btidPremiumsPaid')}
               className="rounded border-gray-300 text-btid focus:ring-btid"
             />
             <svg width="32" height="8"><line x1="0" y1="4" x2="32" y2="4" stroke="#93c5fd" strokeWidth="2" strokeDasharray="2 4" /></svg>
-            <span><strong>Net Value:</strong> Investment − Premiums Paid</span>
-          </label>
-          
-          {/* Row 5: Net Estate - dash-dot line */}
-          <label className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 rounded px-1 -mx-1">
-            <input 
-              type="checkbox" 
-              checked={visibleLines.wlNetEstate} 
-              onChange={() => toggleLine('wlNetEstate')}
-              className="rounded border-gray-300 text-wl focus:ring-wl"
-            />
-            <svg width="32" height="8"><line x1="0" y1="4" x2="32" y2="4" stroke="#166534" strokeWidth="2" strokeDasharray="8 4 2 4" /></svg>
-            <span><strong>Net Estate:</strong> Net Value + Death Benefit</span>
-          </label>
-          <label className="flex items-center gap-2 cursor-pointer hover:bg-gray-50 rounded px-1 -mx-1">
-            <input 
-              type="checkbox" 
-              checked={visibleLines.btidNetEstate} 
-              onChange={() => toggleLine('btidNetEstate')}
-              className="rounded border-gray-300 text-btid focus:ring-btid"
-            />
-            <svg width="32" height="8"><line x1="0" y1="4" x2="32" y2="4" stroke="#2563eb" strokeWidth="2" strokeDasharray="8 4 2 4" /></svg>
-            <span><strong>Net Estate:</strong> Net Value + Term DB</span>
+            <span><strong>Premiums Paid:</strong> Cumulative premiums</span>
           </label>
         </div>
-      </div>
-      
-      {/* Net Value Explanation */}
-      <div className="mt-3 p-3 bg-gray-50 rounded-lg text-xs text-gray-600">
-        <strong>Net Value lines</strong> show your actual profit/loss: the value you'd receive if you cashed out today, 
-        minus what you've paid in premiums. Negative = you're behind; Positive = you're ahead. 
-        The point where the line crosses $0 is your breakeven on premiums paid.
       </div>
     </div>
   );
