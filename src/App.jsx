@@ -60,6 +60,7 @@ function App() {
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
+  const [showToast, setShowToast] = useState(false);
 
   // Save to localStorage whenever inputs change
   useEffect(() => {
@@ -96,7 +97,8 @@ function App() {
     };
     
     await saveScenario(currentUser.uid, name, scenarioData);
-    alert('Scenario saved successfully!');
+    setShowToast(true);
+    setTimeout(() => setShowToast(false), 3000);
   };
 
   // Handle Load Scenario
@@ -291,8 +293,8 @@ function App() {
           <strong>Disclaimer:</strong> This calculator is for educational and illustrative purposes only. 
           It does not constitute financial advice. Actual policy performance, investment returns, and 
           tax implications may vary. Please consult a qualified financial advisor before making any 
-          insurance or investment decisions. All calculations are performed client-side; no data is 
-          stored or transmitted.
+          insurance or investment decisions. Calculations are performed client-side. If you choose to 
+          save your scenarios, data is stored securely in the cloud.
         </div>
       </main>
 
@@ -328,6 +330,14 @@ function App() {
         isOpen={isPrivacyOpen}
         onClose={() => setIsPrivacyOpen(false)}
       />
+
+      {/* Toast Notification */}
+      {showToast && (
+        <div className="fixed top-24 left-1/2 transform -translate-x-1/2 bg-gray-900 text-white px-6 py-3 rounded-shadow-lg z-50 flex items-center gap-2 shadow-xl animate-bounce">
+          <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+          Scenario saved successfully!
+        </div>
+      )}
     </div>
   );
 }
