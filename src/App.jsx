@@ -8,6 +8,7 @@ import BreakevenChart from './components/BreakevenChart';
 import UserMenu from './components/UserMenu';
 import SaveScenarioModal from './components/SaveScenarioModal';
 import ScenarioHistory from './components/ScenarioHistory';
+import PrivacyPolicyModal from './components/PrivacyPolicyModal';
 
 import { calculateScenarios } from './utils/calculations';
 import { useAuth } from './contexts/AuthContext';
@@ -58,6 +59,7 @@ function App() {
   // UI State
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
 
   // Save to localStorage whenever inputs change
   useEffect(() => {
@@ -296,10 +298,16 @@ function App() {
 
       {/* Footer */}
       <footer className="bg-white border-t border-gray-200 mt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-center text-sm text-gray-500">
             WL vs BTID Calculator • Built for Singapore context • v1.0
           </p>
+          <button 
+            onClick={() => setIsPrivacyOpen(true)}
+            className="text-xs text-gray-400 hover:text-gray-600 hover:underline transition-colors"
+          >
+            Privacy Policy
+          </button>
         </div>
       </footer>
 
@@ -314,6 +322,11 @@ function App() {
         isOpen={isHistoryOpen}
         onClose={() => setIsHistoryOpen(false)}
         onLoad={handleLoadScenario}
+      />
+
+      <PrivacyPolicyModal
+        isOpen={isPrivacyOpen}
+        onClose={() => setIsPrivacyOpen(false)}
       />
     </div>
   );
