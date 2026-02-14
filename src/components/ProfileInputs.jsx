@@ -1,6 +1,7 @@
-import { User, Calendar, TrendingUp, Shield } from 'lucide-react';
+import { User, Calendar, TrendingUp, Shield, DollarSign } from 'lucide-react';
+import Toggle from './Toggle';
 
-export default function ProfileInputs({ profile, onChange }) {
+export default function ProfileInputs({ profile, onChange, showReal, onToggleReal }) {
   const handleChange = (field, value) => {
     onChange({ ...profile, [field]: value });
   };
@@ -73,6 +74,18 @@ export default function ProfileInputs({ profile, onChange }) {
             min={0}
             max={10}
             step={0.1}
+          />
+        </div>
+
+        <div className="input-group min-h-[88px] flex flex-col justify-end pb-1">
+          <div className="flex items-center gap-2 mb-2">
+             <DollarSign className="w-4 h-4 text-gray-500" />
+             <span className="text-sm font-medium text-gray-700">Display Values</span>
+          </div>
+          <Toggle
+            enabled={showReal}
+            onChange={onToggleReal}
+            label={showReal ? "Today's Dollars (Real)" : "Future Dollars (Nominal)"}
           />
         </div>
       </div>

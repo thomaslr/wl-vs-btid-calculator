@@ -1,12 +1,17 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Calculator, DollarSign, Info, RotateCcw } from 'lucide-react';
+import { Calculator, DollarSign, Info, RotateCcw, Save, History, Share2, Printer } from 'lucide-react';
 import ProfileInputs from './components/ProfileInputs';
 import WholeLifeInputs from './components/WholeLifeInputs';
 import BTIDInputs from './components/BTIDInputs';
 import ComparisonTable from './components/ComparisonTable';
 import BreakevenChart from './components/BreakevenChart';
-import Toggle from './components/Toggle';
+import UserMenu from './components/UserMenu';
+import SaveScenarioModal from './components/SaveScenarioModal';
+import ScenarioHistory from './components/ScenarioHistory';
+
 import { calculateScenarios } from './utils/calculations';
+import { useAuth } from './contexts/AuthContext';
+import { saveScenario } from './utils/firestore';
 import { DEFAULT_PROFILE, DEFAULT_WHOLE_LIFE, DEFAULT_BTID } from './utils/defaults';
 
 // Helper to load from localStorage
@@ -20,13 +25,39 @@ const loadFromStorage = (key, defaultValue) => {
 };
 
 function App() {
-  // State for all inputs - load from localStorage if available
-  const [profile, setProfile] = useState(() => loadFromStorage('wl-btid-profile', DEFAULT_PROFILE));
-  const [wholeLife, setWholeLife] = useState(() => loadFromStorage('wl-btid-wholelife', DEFAULT_WHOLE_LIFE));
-  const [btid, setBtid] = useState(() => loadFromStorage('wl-btid-btid', DEFAULT_BTID));
+  // Auth state
+  const { currentUser } = useAuth();
+
+  // Load initial state from URL or localStorage
+  const loadState = (key, defaultVal) => {
+    // Check URL first
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const data = params.get('data');
+      if (data) {
+        const decoded = JSON.parse(atob(data));
+        if (key === 'wl-btid-profile' && decoded.profile) return decoded.profile;
+        if (key === 'wl-btid-wholelife' && decoded.wholeLife) return decoded.wholeLife;
+        if (key === 'wl-btid-btid' && decoded.btid) return decoded.btid;
+      }
+    } catch (e) {
+      console.error('Failed to parse URL data', e);
+    }
+    // Fallback to storage
+    return loadFromStorage(key, defaultVal);
+  };
+
+  // State for all inputs
+  const [profile, setProfile] = useState(() => loadState('wl-btid-profile', DEFAULT_PROFILE));
+  const [wholeLife, setWholeLife] = useState(() => loadState('wl-btid-wholelife', DEFAULT_WHOLE_LIFE));
+  const [btid, setBtid] = useState(() => loadState('wl-btid-btid', DEFAULT_BTID));
   
   // Display toggles
   const [showReal, setShowReal] = useState(false);
+
+  // UI State
+  const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
   // Save to localStorage whenever inputs change
   useEffect(() => {
@@ -49,6 +80,28 @@ function App() {
     localStorage.removeItem('wl-btid-profile');
     localStorage.removeItem('wl-btid-wholelife');
     localStorage.removeItem('wl-btid-btid');
+  };
+
+  // Handle Save Scenario
+  const handleSaveScenario = async (name) => {
+    if (!currentUser) return;
+    
+    const scenarioData = {
+      profile,
+      wholeLife,
+      btid,
+      timestamp: Date.now() // Client timestamp
+    };
+    
+    await saveScenario(currentUser.uid, name, scenarioData);
+    alert('Scenario saved successfully!');
+  };
+
+  // Handle Load Scenario
+  const handleLoadScenario = (scenario) => {
+    if (scenario.profile) setProfile(scenario.profile);
+    if (scenario.wholeLife) setWholeLife(scenario.wholeLife);
+    if (scenario.btid) setBtid(scenario.btid);
   };
 
   // Validate inputs to prevent calculation errors
@@ -131,44 +184,67 @@ function App() {
               </div>
             </div>
             
-            {/* Global Toggle */}
-            <div className="hidden sm:flex items-center gap-3">
+
+            <div className="flex items-center gap-3">
+              {currentUser && (
+                <>
+                  <button
+                    onClick={() => setIsHistoryOpen(true)}
+                    className="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
+                    title="View Saved Scenarios"
+                  >
+                    <History className="w-4 h-4" />
+                    <span className="hidden sm:inline">History</span>
+                  </button>
+                  <button
+                    onClick={() => setIsSaveModalOpen(true)}
+                    className="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
+                    title="Save current scenario"
+                  >
+                    <Save className="w-4 h-4" />
+                    <span className="hidden sm:inline">Save</span>
+                  </button>
+                  <div className="h-6 w-px bg-gray-200 mx-1"></div>
+                </>
+              )}
+              
               <button
                 onClick={handleReset}
                 className="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
                 title="Reset all values to defaults"
               >
                 <RotateCcw className="w-4 h-4" />
-                Reset
+                <span className="hidden sm:inline">Reset</span>
               </button>
-              <div className="flex items-center gap-3 bg-gray-100 rounded-lg px-4 py-2">
-                <DollarSign className="w-4 h-4 text-gray-500" />
-                <Toggle
-                  enabled={showReal}
-                  onChange={setShowReal}
-                  label={showReal ? "Today's Dollars (Real)" : "Future Dollars (Nominal)"}
-                />
-              </div>
-            </div>
-          </div>
-          
-          {/* Mobile Toggle */}
-          <div className="sm:hidden mt-4 flex items-center gap-2">
-            <button
-              onClick={handleReset}
-              className="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
-              title="Reset all values to defaults"
-            >
-              <RotateCcw className="w-4 h-4" />
-              Reset
-            </button>
-            <div className="flex-1 flex items-center gap-3 bg-gray-100 rounded-lg px-4 py-2">
-              <DollarSign className="w-4 h-4 text-gray-500" />
-              <Toggle
-                enabled={showReal}
-                onChange={setShowReal}
-                label={showReal ? "Today's Dollars (Real)" : "Future Dollars (Nominal)"}
-              />
+              
+              <div className="h-6 w-px bg-gray-200 mx-1"></div>
+
+              <button
+                onClick={() => {
+                   const url = new URL(window.location);
+                   const data = JSON.stringify({ profile, wholeLife, btid });
+                   url.searchParams.set('data', btoa(data));
+                   navigator.clipboard.writeText(url.toString());
+                   alert('Share link copied to clipboard!');
+                }}
+                className="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
+                title="Copy shareable link"
+              >
+                <Share2 className="w-4 h-4" />
+                <span className="hidden sm:inline">Share</span>
+              </button>
+
+              <button
+                onClick={() => window.print()}
+                className="flex items-center gap-2 px-3 py-2 text-sm text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors"
+                title="Print / Save as PDF"
+              >
+                <Printer className="w-4 h-4" />
+                <span className="hidden sm:inline">Print</span>
+              </button>
+
+              <div className="h-6 w-px bg-gray-200 mx-1"></div>
+              <UserMenu />
             </div>
           </div>
         </div>
@@ -186,7 +262,7 @@ function App() {
 
         {/* Configuration Panel */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-          <ProfileInputs profile={profile} onChange={setProfile} />
+          <ProfileInputs profile={profile} onChange={setProfile} showReal={showReal} onToggleReal={setShowReal} />
           <WholeLifeInputs wholeLife={wholeLife} onChange={setWholeLife} />
           <BTIDInputs btid={btid} onChange={setBtid} wlAnnualPremium={wholeLife.annualPremium} />
         </div>
@@ -226,6 +302,19 @@ function App() {
           </p>
         </div>
       </footer>
+
+      {/* Modals */}
+      <SaveScenarioModal 
+        isOpen={isSaveModalOpen} 
+        onClose={() => setIsSaveModalOpen(false)} 
+        onSave={handleSaveScenario} 
+      />
+      
+      <ScenarioHistory
+        isOpen={isHistoryOpen}
+        onClose={() => setIsHistoryOpen(false)}
+        onLoad={handleLoadScenario}
+      />
     </div>
   );
 }

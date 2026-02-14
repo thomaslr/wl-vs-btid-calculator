@@ -64,3 +64,80 @@ body {
     @apply inline-block h-4 w-4 transform rounded-full bg-white transition duration-200 ease-in-out shadow;
   }
 }
+
+@media print {
+  @page {
+    margin: 1.5cm;
+    size: A4;
+  }
+
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    background: white !important;
+  }
+  
+  /* Hide interactive elements */
+  button, 
+  header .border-b,
+  .shadow-sm,
+  .shadow-lg,
+  footer,
+  [role="dialog"] {
+    display: none !important;
+  }
+
+  /* Reset layout for print */
+  .min-h-screen {
+    min-height: auto !important;
+  }
+  
+  .max-w-7xl {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* Enhance readability */
+  h1, h2, h3 {
+    color: #000 !important;
+  }
+  
+  /* Ensure charts and tables don't break awkwardly */
+  .grid {
+    display: block !important;
+  }
+  
+  .grid > * {
+    margin-bottom: 2rem;
+    page-break-inside: avoid;
+  }
+
+  table {
+    page-break-inside: auto;
+  }
+  
+  tr {
+    page-break-inside: avoid;
+    page-break-after: auto;
+  }
+
+  /* Show a print header */
+  header {
+    border: none !important;
+    padding-bottom: 1rem !important;
+    margin-bottom: 2rem !important;
+    text-align: center;
+    display: block !important;
+  }
+  
+  header h1 {
+    font-size: 24pt !important;
+    margin-bottom: 0.5rem;
+  }
+  
+  header p {
+    font-size: 10pt !important;
+    color: #666;
+  }
+}
